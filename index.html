@@ -181,7 +181,7 @@
     <div class="pct-row">
       <div>
         <label for="pct">درصد افزایشی</label>
-        <input type="text" id="pct" class="num" inputmode="decimal" autocomplete="off" value="۰">
+        <input type="text" id="pct" class="num" inputmode="decimal" autocomplete="off" value="" placeholder="۰">
       </div>
       <div class="pct-amount">
         <label>مبلغ درصد</label>
@@ -390,11 +390,15 @@ addBtn.addEventListener('click', function () {
 });
 
 pctEl.addEventListener('input', update);
+pctEl.addEventListener('focus', function () {
+  var el = this;
+  setTimeout(function () { try { el.select(); } catch (e) {} }, 0);
+});
 customerEl.addEventListener('input', update);
 
 document.getElementById('clearBtn').addEventListener('click', function () {
   items = [newItem()];
-  pctEl.value = '۰';
+  pctEl.value = '';
   customerEl.value = '';
   renderItems();
 });
