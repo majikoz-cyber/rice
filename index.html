@@ -139,7 +139,7 @@
 
   .actions { display: flex; gap: 10px; margin-top: 10px; }
   .actions:first-child { margin-top: 0; }
-  .print-only { display: none; }
+  .actions .btn { flex: 1; min-width: 0; }
   .link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
   .status { min-height: 1.6em; margin-top: 8px; text-align: center; font-size: .9rem; color: var(--lapis); }
 
@@ -150,19 +150,180 @@
     header { border-radius: 90px 90px 20px 20px / 70px 70px 20px 20px; padding-top: 34px; }
   }
 
-  @media print {
-    body { background: #fff; }
-    .wrap { max-width: none; padding: 0; }
-    .no-print, .remove, .btn { display: none !important; }
-    .print-only { display: block; }
-    header { background: none; color: #000; box-shadow: none; border-radius: 0; border-bottom: 2px solid #000; padding: 0 0 8px; }
-    header h1 { color: #000; }
-    header p { display: none; }
-    .card { break-inside: avoid; border: 1px solid #999; }
-    input[type="text"], textarea { border: 0; background: transparent; padding: 0; min-height: 0; resize: none; }
-    .grand { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
-    .grand .k, .grand .v { color: #000; }
-  }
+  /* ===== انتخابگر تاریخ شمسی ===== */
+
+/* ═══════════════════════════════════════════
+   انتخابگر تاریخ شمسی (Jalali Date Picker)
+   قابلیت: انتخاب روز، ماه، سال
+   رنگ‌ها: سرمه‌ای(امروز) زرشکی(جمعه) طلایی(انتخاب‌شده) فیروزه‌ای(هاور)
+   فونت: وزیرمتن
+   جهت: RTL
+   ═══════════════════════════════════════════ */
+
+.jp-wrap {
+    --jp-navy: #1d3f7a;
+    --jp-navy-2: #27508f;
+    --jp-red: #c62828;
+    --jp-red-hover: #a31f1f;
+    --jp-gold: #c49a3a;
+    --jp-gold-d: #a97f22;
+    --jp-turq: #1a8f93;
+    --jp-turq-soft: #e2f2f0;
+    --jp-line: #e6d8b6;
+    --jp-text: #1c2a44;
+    --jp-muted: #6f6a58;
+    --jp-bg: #fffdf8;
+    --jp-foot-bg: #f6ead0;
+
+    font-family: 'Vazirmatn', sans-serif;
+    direction: rtl;
+    width: 100%;
+    color: var(--jp-text);
+    position: relative;
+}
+
+.jp-wrap *, .jp-wrap *::before, .jp-wrap *::after { box-sizing: border-box; }
+.jp-field { position: relative; }
+
+.jp-input {
+    width: 100%;
+    padding: 9px 12px;
+    padding-left: 36px;
+    border: 1.5px solid var(--jp-line);
+    border-radius: 12px;
+    background: var(--jp-bg);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--jp-text);
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    text-align: center;
+}
+
+.jp-input::placeholder { color: var(--jp-muted); font-weight: 400; font-size: 0.7rem; }
+.jp-input:hover { border-color: var(--jp-turq); }
+.jp-wrap.open .jp-input { border-color: var(--jp-turq); box-shadow: 0 0 0 3px rgba(26,143,147,0.15); }
+
+.jp-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--jp-turq); pointer-events: none;
+}
+
+.jp-picker {
+    position: absolute; top: calc(100% + 5px); right: 0;
+    width: 100%; min-width: 240px; max-width: 260px; z-index: 9999;
+    background: var(--jp-bg); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 20px 40px -12px rgba(10,15,40,0.4), 0 0 0 1px rgba(28,46,99,0.06);
+    opacity: 0; visibility: hidden;
+    transform: translateY(8px) scale(0.96); transform-origin: top center;
+    transition: opacity 0.2s, transform 0.2s cubic-bezier(0.3,1.4,0.5,1), visibility 0.2s;
+}
+.jp-picker.open { opacity: 1; visibility: visible; transform: none; }
+.jp-picker.up { top: auto; bottom: calc(100% + 5px); transform-origin: bottom center; }
+
+.jp-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    background: linear-gradient(135deg, var(--jp-navy), var(--jp-navy-2));
+    padding: 7px 8px; color: #fff;
+}
+
+.jp-title { display: flex; align-items: center; gap: 4px; }
+
+.jp-title-month, .jp-title-year {
+    border: none; background: rgba(255,255,255,0.1); color: #fff;
+    font-family: 'Vazirmatn', sans-serif; font-size: 0.72rem; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px; cursor: pointer; transition: background 0.2s;
+}
+.jp-title-month:hover, .jp-title-year:hover { background: rgba(255,255,255,0.25); }
+
+.jp-nav {
+    width: 26px; height: 26px; border: none; border-radius: 6px;
+    background: rgba(255,255,255,0.12); color: #fff;
+    display: grid; place-items: center; cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+}
+.jp-nav:hover { background: rgba(255,255,255,0.28); }
+.jp-nav svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.jp-body { padding: 7px; min-height: 170px; }
+
+.jp-wd { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 3px; }
+.jp-wd span { text-align: center; font-size: 9px; font-weight: 700; color: var(--jp-muted); padding: 2px 0; }
+.jp-wd span.fr { color: var(--jp-red); }
+
+.jp-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+.jp-pad { aspect-ratio: 1; }
+
+.jp-day {
+    position: relative; aspect-ratio: 1; border: none; border-radius: 7px;
+    background: transparent; font-family: 'Vazirmatn', sans-serif;
+    font-size: 11px; font-weight: 600; color: var(--jp-text); cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+    display: flex; align-items: center; justify-content: center;
+}
+.jp-day:hover { background: var(--jp-turq-soft); transform: scale(1.1); }
+.jp-day.fr { background: var(--jp-red); color: #fff; font-weight: 700; }
+.jp-day.fr:hover { background: var(--jp-red-hover); color: #fff; }
+.jp-day.today { background: var(--jp-navy); color: #fff; font-weight: 800; }
+.jp-day.today:hover { background: var(--jp-navy-2); color: #fff; }
+.jp-day.sel { background: var(--jp-gold); color: #2a1e05; font-weight: 800; }
+.jp-day.sel:hover { background: var(--jp-gold-d); color: #fff; }
+
+.jp-months-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; padding: 2px; }
+.jp-month {
+    border: none; border-radius: 8px; background: transparent;
+    font-family: 'Vazirmatn', sans-serif; font-size: 10px; font-weight: 600;
+    color: var(--jp-text); cursor: pointer; padding: 10px 4px; transition: all 0.15s;
+}
+.jp-month:hover { background: var(--jp-turq-soft); transform: scale(1.05); }
+.jp-month.today { background: var(--jp-navy); color: #fff; }
+.jp-month.sel { background: var(--jp-gold); color: #2a1e05; font-weight: 800; }
+
+.jp-years-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; padding: 2px; }
+.jp-year {
+    border: none; border-radius: 8px; background: transparent;
+    font-family: 'Vazirmatn', sans-serif; font-size: 11px; font-weight: 700;
+    color: var(--jp-text); cursor: pointer; padding: 10px 4px; transition: all 0.15s;
+}
+.jp-year:hover { background: var(--jp-turq-soft); transform: scale(1.05); }
+.jp-year.today { background: var(--jp-navy); color: #fff; }
+.jp-year.sel { background: var(--jp-gold); color: #2a1e05; font-weight: 800; }
+
+.jp-foot {
+    border-top: 1px dashed var(--jp-line); background: var(--jp-foot-bg);
+    padding: 6px 10px; display: flex; align-items: center;
+    justify-content: space-between; gap: 4px;
+}
+.jp-today-label { font-size: 9px; color: var(--jp-muted); }
+.jp-actions { display: flex; gap: 5px; }
+.jp-btn {
+    border: none; border-radius: 6px; padding: 5px 8px;
+    font-family: 'Vazirmatn', sans-serif; font-size: 9px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+}
+.jp-solid { background: var(--jp-turq); color: #fff; }
+.jp-solid:hover { background: #137176; }
+.jp-ghost { background: transparent; color: var(--jp-red); box-shadow: inset 0 0 0 1px rgba(198,40,40,0.45); }
+.jp-ghost:hover { background: rgba(198,40,40,0.08); }
+
+@media (max-width: 560px) {
+    .jp-picker { position: fixed; top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-width: none; min-width: 0; }
+}
+
+/* هماهنگ‌سازی اندازه با بقیه کادرهای برنامه */
+.jp-wrap .jp-input { min-height: 48px; padding: 8px 12px 8px 38px; font-size: 1rem; border-radius: 10px; background: #fffcf4; }
+.jp-wrap .jp-input::placeholder { font-size: .9rem; }
+.jp-icon { width: 20px; height: 20px; left: 12px; }
+.jp-head { box-shadow: inset 0 -2px 0 var(--jp-gold); padding: 9px 10px; }
+.jp-title-month, .jp-title-year { font-size: .85rem; padding: 4px 10px; }
+.jp-nav { width: 32px; height: 32px; }
+.jp-wd span { font-size: 11px; }
+.jp-day { font-size: 13px; }
+.jp-month, .jp-year { font-size: 12px; }
+.jp-today-label { font-size: 10px; }
+.jp-btn { font-size: 11px; padding: 6px 10px; }
+
 </style>
 </head>
 <body>
@@ -171,6 +332,11 @@
     <h1>ماشین‌حساب سفارش برنج</h1>
     <p>وزن و قیمت کیسه ۱۰ کیلویی را وارد کنید؛ محاسبه خودکار انجام می‌شود</p>
   </header>
+
+  <div class="card" id="dateCard">
+    <label>تاریخ سفارش (اختیاری)</label>
+    <div id="dateContainer"></div>
+  </div>
 
   <div id="items"></div>
 
@@ -191,7 +357,6 @@
 
   <div class="card summary">
     <h2>خلاصه سفارش</h2>
-    <div id="sumInfo" class="print-only"></div>
     <div id="sumItems"></div>
     <div class="row"><span class="k">جمع وزن</span><span class="v" id="sumWeight">۰ کیلوگرم</span></div>
     <div class="row"><span class="k">جمع مبلغ کالاها</span><span class="v" id="sumBase">۰ تومان</span></div>
@@ -203,11 +368,15 @@
     </div>
   </div>
 
-  <div class="card no-print" id="customerCard">
+  <div class="card" id="customerCard">
     <div class="grid">
       <div class="full">
         <label for="customer">نام مشتری (اختیاری)</label>
         <input type="text" id="customer" autocomplete="off" placeholder="مثلاً آقای احمدی">
+      </div>
+      <div class="full">
+        <label for="store">نام فروشگاه (اختیاری)</label>
+        <input type="text" id="store" autocomplete="off">
       </div>
       <div>
         <label for="phone">شماره تماس (اختیاری)</label>
@@ -217,7 +386,7 @@
         <label for="nid">کد ملی (اختیاری)</label>
         <input type="text" id="nid" class="num" inputmode="numeric" autocomplete="off">
       </div>
-      <div>
+      <div class="full">
         <label for="postal">کد پستی (اختیاری)</label>
         <input type="text" id="postal" class="num" inputmode="numeric" autocomplete="off">
       </div>
@@ -228,20 +397,319 @@
     </div>
   </div>
 
-  <div class="card no-print" id="actionsCard">
-  <div class="actions no-print">
-    <button class="btn btn-primary" id="shareBtn" type="button">ارسال (بله، ایتا و ...)</button>
-    <button class="btn btn-ghost" id="copyBtn" type="button">کپی متن</button>
-  </div>
-  <div class="status no-print" id="status" role="status" aria-live="polite"></div>
-  <div class="actions no-print">
-    <button class="btn btn-ghost" id="printBtn" type="button">چاپ سفارش</button>
-    <button class="btn btn-ghost" id="clearBtn" type="button">پاک کردن همه</button>
-  </div>
+  <div class="card" id="actionsCard">
+    <div class="actions">
+      <button class="btn btn-primary" id="shareBtn" type="button">ارسال متن</button>
+      <button class="btn btn-ghost" id="copyBtn" type="button">کپی متن</button>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="shareImgBtn" type="button">ارسال عکس</button>
+      <button class="btn btn-ghost" id="saveImgBtn" type="button">ذخیره عکس</button>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="clearBtn" type="button">پاک کردن همه</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <textarea id="manualCopy" readonly rows="8" style="display:none;margin-top:10px;direction:rtl"></textarea>
   </div>
 </div>
 
 <script>
+// PICKER-START
+/* ═══════════════════════════════════════════
+   انتخابگر تاریخ شمسی - JalaliPicker
+   قابلیت: انتخاب روز / ماه / سال
+   فرمت خروجی: YYYY/MM/DD (مثال: 1405/05/22)
+   استفاده: JalaliPicker.create(container, {initial:'1405/01/01'})
+   خروجی: {getValue(), setValue(str), clear()}
+   ═══════════════════════════════════════════ */
+
+const JalaliPicker = (function () {
+    'use strict';
+
+    function div(a, b) { return ~~(a / b); }
+    function mod(a, b) { return a - ~~(a / b) * b; }
+
+    function jalCal(jy) {
+        var breaks = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+        var bl = breaks.length, gy = jy + 621, leapJ = -14, jp = breaks[0], jump = 0, i, jm;
+        for (i = 1; i < bl; i += 1) {
+            jm = breaks[i]; jump = jm - jp;
+            if (jy < jm) break;
+            leapJ = leapJ + div(jump,33)*8 + div(mod(jump,33),4);
+            jp = jm;
+        }
+        var n = jy - jp;
+        leapJ = leapJ + div(n,33)*8 + div(mod(n,33)+3,4);
+        if (mod(jump,33)===4 && (jump-n)===4) leapJ += 1;
+        var leapG = div(gy,4) - div((div(gy,100)+1)*3,4) - 150;
+        var march = 20 + leapJ - leapG;
+        if ((jump-n)<6) n = n - jump + div(jump+4,33)*33;
+        var leap = mod(mod(n+1,33)-1,4);
+        if (leap === -1) leap = 4;
+        return {leap:leap, gy:gy, march:march};
+    }
+
+    function g2d(gy,gm,gd) {
+        var d = div((gy+div(gm-8,6)+100100)*1461,4) + div(153*mod(gm+9,12)+2,5) + gd - 34840408;
+        d = d - div(div(gy+100100+div(gm-8,6),100)*3,4) + 752;
+        return d;
+    }
+
+    function d2g(jdn) {
+        var j = 4*jdn + 139361631;
+        j = j + div(div(4*jdn+183187720,146097)*3,4)*4 - 3908;
+        var i = div(mod(j,1461),4)*5 + 308;
+        var gd = div(mod(i,153),5)+1;
+        var gm = mod(div(i,153),12)+1;
+        var gy = div(j,1461) - 100100 + div(8-gm,6);
+        return {gy:gy,gm:gm,gd:gd};
+    }
+
+    function j2d(jy,jm,jd) { var r=jalCal(jy); return g2d(r.gy,3,r.march)+(jm-1)*31-div(jm,7)*(jm-7)+jd-1; }
+
+    function d2j(jdn) {
+        var gy=d2g(jdn).gy, jy=gy-621, r=jalCal(jy), jdn1f=g2d(gy,3,r.march), jd, jm, k;
+        k = jdn - jdn1f;
+        if (k >= 0) {
+            if (k <= 185) { jm=1+div(k,31); jd=mod(k,31)+1; return {jy:jy,jm:jm,jd:jd}; }
+            k = k - 186;
+        } else { jy=jy-1; k=k+179; if(r.leap===1) k=k+1; }
+        jm = 7 + div(k,30); jd = mod(k,30)+1;
+        return {jy:jy,jm:jm,jd:jd};
+    }
+
+    function toJalaali(gy,gm,gd) { return d2j(g2d(gy,gm,gd)); }
+    function toGregorian(jy,jm,jd) { return d2g(j2d(jy,jm,jd)); }
+    function isLeapJY(jy) { return jalCal(jy).leap===0; }
+    function monthLen(jy,jm) { if(jm<=6) return 31; if(jm<=11) return 30; return isLeapJY(jy)?30:29; }
+    function jWeekday(jy,jm,jd) { var g=toGregorian(jy,jm,jd); return (new Date(g.gy,g.gm-1,g.gd).getDay()+1)%7; }
+
+    var MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    var WD_SHORT = ['ش','ی','د','س','چ','پ','ج'];
+    var WD_FULL = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+    var FA = '۰۱۲۳۴۵۶۷۸۹';
+
+    function toFa(n) { return String(n).replace(/\d/g, function(d){ return FA[d]; }); }
+    function padFa(n) { return toFa((n<10?'0':'')+n); }
+    function words(jy,jm,jd) { return WD_FULL[jWeekday(jy,jm,jd)]+' '+toFa(jd)+' '+MONTHS[jm-1]+' '+toFa(jy); }
+
+    function parseDate(str) {
+        if (!str) return null;
+        var parts = str.replace(/[۰-۹]/g, function(d){ return FA.indexOf(d); }).split('/');
+        if (parts.length !== 3) return null;
+        var jy=parseInt(parts[0]), jm=parseInt(parts[1]), jd=parseInt(parts[2]);
+        if (isNaN(jy)||isNaN(jm)||isNaN(jd)) return null;
+        if (jm<1||jm>12||jd<1||jd>monthLen(jy,jm)) return null;
+        return {jy:jy,jm:jm,jd:jd};
+    }
+
+    function getToday() {
+        var now = new Date();
+        return toJalaali(now.getFullYear(), now.getMonth()+1, now.getDate());
+    }
+
+    var instanceCount = 0;
+
+    function create(container, options) {
+        options = options || {};
+        var id = ++instanceCount;
+        var TODAY = getToday();
+        var sel = parseDate(options.initial) || null;
+        var vy = sel ? sel.jy : TODAY.jy;
+        var vm = sel ? sel.jm : TODAY.jm;
+        var view = 'days';
+        var yearRangeStart = vy - 6;
+        var onChange = options.onChange || null;
+
+        container.innerHTML = '<div class="jp-wrap" id="jp_'+id+'">'+
+            '<div class="jp-field">'+
+                '<input type="text" class="jp-input" readonly placeholder="انتخاب تاریخ…" autocomplete="off">'+
+                '<svg class="jp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'+
+                    '<rect x="3.5" y="5" width="17" height="16" rx="3"></rect>'+
+                    '<path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14.5h2M14 14.5h2M8 17.5h2M14 17.5h2"></path>'+
+                '</svg>'+
+                '<div class="jp-picker" role="dialog">'+
+                    '<div class="jp-head">'+
+                        '<button type="button" class="jp-nav jp-prev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></button>'+
+                        '<div class="jp-title">'+
+                            '<button type="button" class="jp-title-month"></button>'+
+                            '<button type="button" class="jp-title-year"></button>'+
+                        '</div>'+
+                        '<button type="button" class="jp-nav jp-next"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg></button>'+
+                    '</div>'+
+                    '<div class="jp-body"></div>'+
+                    '<div class="jp-foot">'+
+                        '<span class="jp-today-label"></span>'+
+                        '<div class="jp-actions">'+
+                            '<button type="button" class="jp-btn jp-ghost jp-clear">پاک‌کردن</button>'+
+                            '<button type="button" class="jp-btn jp-solid jp-gotoday">امروز</button>'+
+                        '</div>'+
+                    '</div>'+
+                '</div>'+
+            '</div>'+
+        '</div>';
+
+        var root = container.querySelector('.jp-wrap');
+        var field = container.querySelector('.jp-field');
+        var picker = container.querySelector('.jp-picker');
+        var body = container.querySelector('.jp-body');
+        var titleMonth = container.querySelector('.jp-title-month');
+        var titleYear = container.querySelector('.jp-title-year');
+        var input = container.querySelector('.jp-input');
+        var todayLabel = container.querySelector('.jp-today-label');
+
+        todayLabel.textContent = 'امروز: ' + words(TODAY.jy, TODAY.jm, TODAY.jd);
+
+        function render() {
+            if (view === 'days') renderDays();
+            else if (view === 'months') renderMonths();
+            else if (view === 'years') renderYears();
+            titleMonth.textContent = MONTHS[vm-1];
+            titleYear.textContent = toFa(vy);
+            titleMonth.style.opacity = (view === 'months') ? '0.5' : '1';
+            titleYear.style.opacity = (view === 'years') ? '0.5' : '1';
+        }
+
+        function renderDays() {
+            var len = monthLen(vy,vm), first = jWeekday(vy,vm,1);
+            var html = '<div class="jp-wd">', i, d, col, cls;
+            for (i=0;i<7;i++) html += '<span class="'+(i===6?'fr':'')+'">'+WD_SHORT[i]+'</span>';
+            html += '</div><div class="jp-grid">';
+            for (i=0;i<first;i++) html += '<div class="jp-pad"></div>';
+            for (d=1;d<=len;d++) {
+                col=(first+d-1)%7; cls='jp-day';
+                if(col===6) cls+=' fr';
+                if(d===TODAY.jd && vm===TODAY.jm && vy===TODAY.jy) cls+=' today';
+                if(sel && sel.jy===vy && sel.jm===vm && sel.jd===d) cls+=' sel';
+                html += '<button type="button" class="'+cls+'" data-d="'+d+'">'+toFa(d)+'</button>';
+            }
+            html += '</div>';
+            body.innerHTML = html;
+        }
+
+        function renderMonths() {
+            var html = '<div class="jp-months-grid">';
+            for (var m=1;m<=12;m++) {
+                var cls = 'jp-month';
+                if (m===TODAY.jm && vy===TODAY.jy) cls+=' today';
+                if (m===vm) cls+=' sel';
+                html += '<button type="button" class="'+cls+'" data-m="'+m+'">'+MONTHS[m-1]+'</button>';
+            }
+            html += '</div>';
+            body.innerHTML = html;
+        }
+
+        function renderYears() {
+            var html = '<div class="jp-years-grid">';
+            for (var y=yearRangeStart;y<yearRangeStart+12;y++) {
+                var cls = 'jp-year';
+                if (y===TODAY.jy) cls+=' today';
+                if (y===vy) cls+=' sel';
+                html += '<button type="button" class="'+cls+'" data-y="'+y+'">'+toFa(y)+'</button>';
+            }
+            html += '</div>';
+            body.innerHTML = html;
+        }
+
+        function update() {
+            if (sel) input.value = toFa(sel.jy)+'/'+padFa(sel.jm)+'/'+padFa(sel.jd);
+            else input.value = '';
+            if (onChange) onChange(getValue());
+        }
+
+        function open() {
+            view = 'days';
+            if (sel) { vy=sel.jy; vm=sel.jm; } else { vy=TODAY.jy; vm=TODAY.jm; }
+            yearRangeStart = vy - 6;
+            render();
+            root.classList.add('open');
+            var r = field.getBoundingClientRect();
+            picker.classList.toggle('up', (r.bottom+340>window.innerHeight)&&(r.top>340));
+            picker.classList.add('open');
+        }
+
+        function close() { picker.classList.remove('open'); root.classList.remove('open'); }
+
+        function getValue() {
+            if (!sel) return '';
+            return sel.jy+'/'+(sel.jm<10?'0':'')+sel.jm+'/'+(sel.jd<10?'0':'')+sel.jd;
+        }
+
+        function setValue(str) {
+            sel = parseDate(str);
+            if (sel) { vy=sel.jy; vm=sel.jm; }
+            update();
+        }
+
+        field.addEventListener('click', function(e) {
+            if (picker.contains(e.target)) return;
+            if (picker.classList.contains('open')) close(); else open();
+        });
+
+        document.addEventListener('click', function(e) { if (!root.contains(e.target)) close(); });
+        document.addEventListener('keydown', function(e) { if (e.key==='Escape') close(); });
+
+        titleMonth.addEventListener('click', function(e) { e.stopPropagation(); view='months'; render(); });
+        titleYear.addEventListener('click', function(e) { e.stopPropagation(); view='years'; yearRangeStart=vy-6; render(); });
+
+        container.querySelector('.jp-prev').addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (view==='days') { vm--; if(vm<1){vm=12;vy--;} }
+            else if (view==='months') { vy--; }
+            else if (view==='years') { yearRangeStart-=12; }
+            render();
+        });
+
+        container.querySelector('.jp-next').addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (view==='days') { vm++; if(vm>12){vm=1;vy++;} }
+            else if (view==='months') { vy++; }
+            else if (view==='years') { yearRangeStart+=12; }
+            render();
+        });
+
+        body.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var dayBtn = e.target.closest ? e.target.closest('button[data-d]') : null;
+            if (dayBtn) { sel={jy:vy,jm:vm,jd:parseInt(dayBtn.getAttribute('data-d'),10)}; render(); update(); setTimeout(close,180); return; }
+            var monthBtn = e.target.closest ? e.target.closest('button[data-m]') : null;
+            if (monthBtn) { vm=parseInt(monthBtn.getAttribute('data-m'),10); view='days'; render(); return; }
+            var yearBtn = e.target.closest ? e.target.closest('button[data-y]') : null;
+            if (yearBtn) { vy=parseInt(yearBtn.getAttribute('data-y'),10); view='months'; render(); return; }
+        });
+
+        picker.addEventListener('click', function(e) { e.stopPropagation(); });
+
+        container.querySelector('.jp-gotoday').addEventListener('click', function(e) {
+            e.stopPropagation();
+            sel={jy:TODAY.jy,jm:TODAY.jm,jd:TODAY.jd}; vy=TODAY.jy; vm=TODAY.jm; view='days';
+            render(); update(); setTimeout(close,180);
+        });
+
+        container.querySelector('.jp-clear').addEventListener('click', function(e) {
+            e.stopPropagation(); sel=null; render(); update();
+        });
+
+        update();
+
+        return { getValue:getValue, setValue:setValue, clear:function(){sel=null;update();}, getElement:function(){return root;} };
+    }
+
+    return {
+        create: create,
+        toJalaali: toJalaali,
+        toGregorian: toGregorian,
+        getToday: getToday,
+        toFa: toFa,
+        words: words,
+        monthLen: monthLen
+    };
+})();
+
+var dp = JalaliPicker.create(document.getElementById('dateContainer'), { initial: '' });
+// PICKER-END
+
 // LOGIC-START
 var MAX_ITEMS = 4;
 var BAG_KG = 10;
@@ -283,12 +751,15 @@ function calcOrder(items, pct) {
   var pctAmount = Math.round(base * pctVal / 100);
   return { lines: lines, totalWeight: totalWeight, base: base, pct: pctVal, pctAmount: pctAmount, total: base + pctAmount };
 }
+function faDigits(s) { return String(s).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.charAt(d); }); }
 var fa = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 4 });
 function fmt(n) { return fa.format(n); }
 function toman(n) { return fmt(n) + ' تومان'; }
 
 // ساخت متن پیام برای ارسال در پیام‌رسان
 var INFO_FIELDS = [
+  ['store', 'فروشگاه'],
+  ['date', 'تاریخ'],
   ['phone', 'شماره تماس'],
   ['nid', 'کد ملی'],
   ['postal', 'کد پستی'],
@@ -331,6 +802,7 @@ var addBtn = document.getElementById('addBtn');
 var pctEl = document.getElementById('pct');
 var customerEl = document.getElementById('customer');
 var infoEls = {
+  store: document.getElementById('store'),
   phone: document.getElementById('phone'),
   nid: document.getElementById('nid'),
   postal: document.getElementById('postal'),
@@ -339,6 +811,7 @@ var infoEls = {
 function getExtra() {
   var o = {};
   Object.keys(infoEls).forEach(function (k) { o[k] = infoEls[k].value; });
+  o.date = faDigits(dp.getValue());
   return o;
 }
 
@@ -403,20 +876,6 @@ function update() {
     sum.appendChild(row);
   });
 
-  var infoBox = document.getElementById('sumInfo');
-  infoBox.innerHTML = '';
-  var rows = [['مشتری', customerEl.value]];
-  INFO_FIELDS.forEach(function (f) { rows.push([f[1], infoEls[f[0]].value]); });
-  rows.forEach(function (r) {
-    var val = String(r[1] || '').trim();
-    if (!val) return;
-    var row = document.createElement('div');
-    row.className = 'row';
-    var k = document.createElement('span'); k.className = 'k'; k.textContent = r[0];
-    var v = document.createElement('span'); v.className = 'v long'; v.textContent = val;
-    row.appendChild(k); row.appendChild(v);
-    infoBox.appendChild(row);
-  });
   document.getElementById('sumWeight').textContent = fmt(order.totalWeight) + ' کیلوگرم';
   document.getElementById('sumBase').textContent = toman(order.base);
   document.getElementById('sumPct').textContent = fmt(order.pct) + ' درصد';
@@ -455,14 +914,13 @@ pctEl.addEventListener('focus', function () {
   var el = this;
   setTimeout(function () { try { el.select(); } catch (e) {} }, 0);
 });
-customerEl.addEventListener('input', update);
-Object.keys(infoEls).forEach(function (k) { infoEls[k].addEventListener('input', update); });
 
 document.getElementById('clearBtn').addEventListener('click', function () {
   items = [newItem()];
   pctEl.value = '';
   customerEl.value = '';
   Object.keys(infoEls).forEach(function (k) { infoEls[k].value = ''; });
+  dp.clear();
   renderItems();
 });
 
@@ -478,26 +936,42 @@ function currentMessage() {
   if (!msg) say('ابتدا وزن و قیمت حداقل یک کالا را وارد کنید.');
   return msg;
 }
-function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    return navigator.clipboard.writeText(text);
-  }
-  return new Promise(function (resolve, reject) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
+// کپی مطمئن: اول روش قدیمی (داخل همان لمس کاربر)، بعد clipboard؛ اگر هیچ‌کدام نشد متن برای کپی دستی نشان داده می‌شود
+function legacyCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;';
+  document.body.appendChild(ta);
+  var ok = false;
+  try {
+    ta.focus();
     ta.select();
-    try { document.execCommand('copy') ? resolve() : reject(); }
-    catch (err) { reject(err); }
-    document.body.removeChild(ta);
-  });
+    ta.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy');
+  } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyText(text) {
+  if (legacyCopy(text)) return Promise.resolve();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { return navigator.clipboard.writeText(text); } catch (e) { return Promise.reject(e); }
+  }
+  return Promise.reject(new Error('no clipboard'));
+}
+var manualEl = document.getElementById('manualCopy');
+function showManual(msg) {
+  manualEl.style.display = 'block';
+  manualEl.value = msg;
+  try { manualEl.focus(); manualEl.select(); manualEl.setSelectionRange(0, msg.length); } catch (e) {}
 }
 function copyAndSay(msg, okText) {
+  manualEl.style.display = 'none';
   copyText(msg).then(function () { say(okText); },
-                     function () { say('کپی انجام نشد؛ متن را دستی انتخاب کنید.'); });
+    function () {
+      showManual(msg);
+      say('کپی خودکار انجام نشد؛ متن پایین را نگه دارید و «کپی» را بزنید.');
+    });
 }
 
 document.getElementById('shareBtn').addEventListener('click', function () {
@@ -518,7 +992,240 @@ document.getElementById('copyBtn').addEventListener('click', function () {
   if (msg) copyAndSay(msg, 'متن سفارش کپی شد.');
 });
 
-document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+// ===== ساخت عکس سفارش (بدون کتابخانه خارجی) =====
+var IMG_W = 1080, IMG_PAD = 48;
+var IMG_C = { lapis: '#1d3f7a', gold: '#c49a3a', goldLight: '#ffe9a8', cream: '#f7f0e1', card: '#fffdf8',
+              ink: '#1c2a44', muted: '#6f6a58', line: '#e6d8b6', soft: '#d3dcef', turqSoft: '#e2f2f0' };
+var IMG_FONT = 'Vazirmatn, Tahoma, sans-serif';
+
+function rrPath(ctx, x, y, w, h, r) {
+  var tl, tr, br, bl;
+  if (typeof r === 'number') { tl = tr = br = bl = r; } else { tl = r[0]; tr = r[1]; br = r[2]; bl = r[3]; }
+  ctx.beginPath();
+  ctx.moveTo(x + tl, y);
+  ctx.lineTo(x + w - tr, y);
+  ctx.arcTo(x + w, y, x + w, y + tr, tr);
+  ctx.lineTo(x + w, y + h - br);
+  ctx.arcTo(x + w, y + h, x + w - br, y + h, br);
+  ctx.lineTo(x + bl, y + h);
+  ctx.arcTo(x, y + h, x, y + h - bl, bl);
+  ctx.lineTo(x, y + tl);
+  ctx.arcTo(x, y, x + tl, y, tl);
+  ctx.closePath();
+}
+
+function wrapLines(ctx, text, maxW) {
+  var out = [];
+  String(text).split(/\r?\n/).forEach(function (para) {
+    var words = para.split(/\s+/).filter(Boolean), line = '';
+    if (!words.length) { out.push(''); return; }
+    words.forEach(function (w) {
+      var t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width <= maxW) { line = t; return; }
+      if (line) { out.push(line); line = ''; }
+      while (ctx.measureText(w).width > maxW && w.length > 1) {
+        var n = w.length;
+        while (n > 1 && ctx.measureText(w.slice(0, n)).width > maxW) n--;
+        out.push(w.slice(0, n));
+        w = w.slice(n);
+      }
+      line = w;
+    });
+    out.push(line);
+  });
+  return out;
+}
+
+// draw=false فقط ارتفاع را حساب می‌کند؛ draw=true می‌کشد
+function layoutOrder(ctx, d, draw) {
+  var W = IMG_W, P = IMG_PAD, C = IMG_C, L = P, R = W - P, IW = W - 2 * P, IN = 30;
+  ctx.direction = 'rtl';
+  ctx.textBaseline = 'alphabetic';
+  function text(s, x, y, size, weight, color, align) {
+    ctx.font = weight + ' ' + size + 'px ' + IMG_FONT;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.fillText(s, x, y);
+  }
+  function card(y, h) {
+    rrPath(ctx, L, y, IW, h, 26);
+    ctx.fillStyle = C.card; ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
+  }
+  function sep(y) {
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+    ctx.beginPath(); ctx.moveTo(L + IN, y); ctx.lineTo(R - IN, y); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (draw) { ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, d.height); }
+  var y = P;
+
+  // سربرگ محرابی
+  var hh = d.date ? 230 : 190;
+  if (draw) {
+    rrPath(ctx, L, y, IW, hh, [110, 110, 28, 28]); ctx.fillStyle = C.lapis; ctx.fill();
+    rrPath(ctx, L + 12, y + 12, IW - 24, hh - 24, [98, 98, 18, 18]);
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 3; ctx.stroke();
+    text('سفارش برنج', W / 2, y + (d.date ? 112 : 125), 68, 800, C.goldLight, 'center');
+    if (d.date) text('تاریخ: ' + d.date, W / 2, y + 180, 34, 500, C.soft, 'center');
+  }
+  y += hh + 28;
+
+  // مشخصات مشتری
+  if (d.info.length) {
+    var valRight = R - IN - 190, valW = valRight - (L + IN);
+    ctx.font = '600 34px ' + IMG_FONT;
+    var blocks = d.info.map(function (r) { return wrapLines(ctx, r[1], valW); });
+    var ch = 24;
+    blocks.forEach(function (ls) { ch += ls.length * 50 + 16; });
+    if (draw) {
+      card(y, ch);
+      var yy = y + 12;
+      d.info.forEach(function (r, i) {
+        text(r[0], R - IN, yy + 42, 30, 500, C.muted, 'right');
+        blocks[i].forEach(function (ln, k) { text(ln, valRight, yy + 42 + k * 50, 34, 600, C.ink, 'right'); });
+        yy += blocks[i].length * 50 + 16;
+        if (i < d.info.length - 1) sep(yy - 6);
+      });
+    }
+    y += ch + 24;
+  }
+
+  // اقلام
+  ctx.font = '800 38px ' + IMG_FONT;
+  var amountW = 0;
+  d.lines.forEach(function (ln) { amountW = Math.max(amountW, ctx.measureText(toman(ln.amount)).width); });
+  var nameRight = R - IN - 70, nameW = Math.max(220, nameRight - (L + IN + amountW + 30));
+  ctx.font = '700 36px ' + IMG_FONT;
+  var rows = d.lines.map(function (ln, i) {
+    var nm = String(ln.name || '').trim() || ('کالای ' + fmt(i + 1));
+    var nl = wrapLines(ctx, nm, nameW);
+    return { ln: ln, i: i, nl: nl, h: nl.length * 48 + 52 + 22 };
+  });
+  var ih = 12;
+  rows.forEach(function (r) { ih += r.h; });
+  if (draw) {
+    card(y, ih);
+    var ry = y + 12;
+    rows.forEach(function (r, idx) {
+      var top = ry;
+      ctx.fillStyle = C.lapis;
+      ctx.beginPath(); ctx.arc(R - IN - 24, top + 40, 24, 0, Math.PI * 2); ctx.fill();
+      text(fmt(r.i + 1), R - IN - 24, top + 51, 28, 700, C.goldLight, 'center');
+      r.nl.forEach(function (ln, k) { text(ln, nameRight, top + 50 + k * 48, 36, 700, C.ink, 'right'); });
+      text(fmt(r.ln.weight) + ' کیلوگرم × ' + toman(pricePerKg(r.ln.price)), nameRight, top + 50 + r.nl.length * 48 - 4 + 4, 29, 500, C.muted, 'right');
+      text(toman(r.ln.amount), L + IN, top + 50, 38, 800, C.lapis, 'left');
+      ry += r.h;
+      if (idx < rows.length - 1) sep(ry - 4);
+    });
+  }
+  y += ih + 24;
+
+  // جمع‌ها
+  var o = d.order;
+  var tot = [['جمع وزن', fmt(o.totalWeight) + ' کیلوگرم'], ['جمع مبلغ کالاها', toman(o.base)],
+             ['درصد افزایشی', fmt(o.pct) + ' درصد'], ['مبلغ درصد افزایشی', toman(o.pctAmount)]];
+  var th = 24 + tot.length * 60;
+  if (draw) {
+    card(y, th);
+    tot.forEach(function (r, i) {
+      var ty = y + 12 + i * 60 + 42;
+      text(r[0], R - IN, ty, 32, 500, C.muted, 'right');
+      text(r[1], L + IN, ty, 34, 700, C.ink, 'left');
+      if (i < tot.length - 1) sep(ty + 14);
+    });
+  }
+  y += th + 24;
+
+  // مبلغ نهایی
+  var gh = 190;
+  if (draw) {
+    rrPath(ctx, L, y, IW, gh, 30); ctx.fillStyle = C.lapis; ctx.fill();
+    rrPath(ctx, L + 8, y + 8, IW - 16, gh - 16, 24); ctx.strokeStyle = C.gold; ctx.lineWidth = 3; ctx.stroke();
+    text('مبلغ نهایی کل سفارش', W / 2, y + 62, 32, 500, C.soft, 'center');
+    text(toman(o.total), W / 2, y + 140, 76, 800, C.goldLight, 'center');
+  }
+  y += gh + P;
+  return y;
+}
+
+function renderOrderCanvas() {
+  var order = calcOrder(items, pctEl.value);
+  var valid = order.lines.filter(function (ln) { return ln.weight > 0 && ln.price > 0; });
+  if (!valid.length) return null;
+  var ex = getExtra(), info = [];
+  var cust = String(customerEl.value || '').trim();
+  if (cust) info.push(['مشتری', cust]);
+  INFO_FIELDS.forEach(function (f) {
+    if (f[0] === 'date') return;
+    var v = String(ex[f[0]] || '').trim();
+    if (v) info.push([f[1], v]);
+  });
+  var d = { order: order, lines: valid, info: info, date: ex.date, height: 0 };
+  var scratch = document.createElement('canvas');
+  scratch.width = IMG_W; scratch.height = 10;
+  d.height = layoutOrder(scratch.getContext('2d'), d, false);
+  var cv = document.createElement('canvas');
+  cv.width = IMG_W; cv.height = d.height;
+  layoutOrder(cv.getContext('2d'), d, true);
+  return cv;
+}
+
+function orderImageBlob() {
+  var fonts = (document.fonts && document.fonts.load)
+    ? Promise.all([document.fonts.load('500 30px Vazirmatn'), document.fonts.load('800 30px Vazirmatn')])
+    : Promise.resolve();
+  return fonts.catch(function () {}).then(function () {
+    var cv = renderOrderCanvas();
+    if (!cv) return null;
+    return new Promise(function (resolve) { cv.toBlob(function (b) { resolve(b); }, 'image/png'); });
+  });
+}
+
+function imageFileName() {
+  var v = dp.getValue();
+  return 'rice-order' + (v ? '-' + v.replace(/\//g, '-') : '') + '.png';
+}
+
+function saveBlob(blob) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = imageFileName();
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+}
+
+function withImage(fn) {
+  say('در حال ساخت عکس...');
+  orderImageBlob().then(function (blob) {
+    if (!blob) { say('ابتدا وزن و قیمت حداقل یک کالا را وارد کنید.'); return; }
+    fn(blob);
+  }).catch(function () { say('ساخت عکس انجام نشد.'); });
+}
+
+document.getElementById('saveImgBtn').addEventListener('click', function () {
+  withImage(function (blob) { saveBlob(blob); say('عکس ذخیره شد (پوشه Download یا گالری).'); });
+});
+
+document.getElementById('shareImgBtn').addEventListener('click', function () {
+  withImage(function (blob) {
+    var file = null;
+    try { file = new File([blob], imageFileName(), { type: 'image/png' }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).then(function () { say(''); }, function (err) {
+        if (err && err.name === 'AbortError') { say(''); return; }
+        saveBlob(blob);
+        say('ارسال مستقیم ممکن نشد؛ عکس ذخیره شد، از گالری بفرستید.');
+      });
+    } else {
+      saveBlob(blob);
+      say('این مرورگر ارسال عکس را پشتیبانی نمی‌کند؛ عکس ذخیره شد، از گالری بفرستید.');
+    }
+  });
+});
 
 items = [newItem()];
 renderItems();
