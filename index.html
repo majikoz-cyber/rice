@@ -91,6 +91,7 @@
   }
   input[type="text"]:focus, textarea:focus { outline: 2px solid var(--turq); border-color: var(--turq); background: #fff; }
   .num { direction: ltr; text-align: right; }
+  .hint.warn { color: #c62828; }
   .hint { font-size: .78rem; color: var(--muted); margin-top: 3px; min-height: 1.2em; }
 
   .item-total {
@@ -323,6 +324,9 @@
 .jp-month, .jp-year { font-size: 12px; }
 .jp-today-label { font-size: 10px; }
 .jp-btn { font-size: 11px; padding: 6px 10px; }
+@media (max-width: 560px) {
+    .jp-picker, .jp-picker.up { position: fixed; top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-width: none; min-width: 0; transform-origin: bottom center; }
+}
 
 </style>
 </head>
@@ -395,6 +399,12 @@
         <textarea id="address" rows="2" autocomplete="off"></textarea>
       </div>
     </div>
+  </div>
+
+  <div class="card" id="deliveryCard">
+    <label>تاریخ تحویل (اختیاری)</label>
+    <div id="deliveryContainer"></div>
+    <div class="hint warn" id="deliveryHint"></div>
   </div>
 
   <div class="card" id="actionsCard">
@@ -707,7 +717,14 @@ const JalaliPicker = (function () {
     };
 })();
 
-var dp = JalaliPicker.create(document.getElementById('dateContainer'), { initial: '' });
+function checkDates() {
+  if (typeof dp === 'undefined' || typeof dp2 === 'undefined' || !dp || !dp2) return;
+  var a = dp.getValue(), b = dp2.getValue();
+  document.getElementById('deliveryHint').textContent =
+    (a && b && b < a) ? 'توجه: تاریخ تحویل قبل از تاریخ سفارش است.' : '';
+}
+var dp = JalaliPicker.create(document.getElementById('dateContainer'), { initial: '', onChange: checkDates });
+var dp2 = JalaliPicker.create(document.getElementById('deliveryContainer'), { initial: '', onChange: checkDates });
 // PICKER-END
 
 // LOGIC-START
@@ -763,7 +780,8 @@ var INFO_FIELDS = [
   ['phone', 'شماره تماس'],
   ['nid', 'کد ملی'],
   ['postal', 'کد پستی'],
-  ['address', 'آدرس']
+  ['address', 'آدرس'],
+  ['delivery', 'تاریخ تحویل']
 ];
 
 function buildMessage(items, pct, customer, extra) {
@@ -812,6 +830,7 @@ function getExtra() {
   var o = {};
   Object.keys(infoEls).forEach(function (k) { o[k] = infoEls[k].value; });
   o.date = faDigits(dp.getValue());
+  o.delivery = faDigits(dp2.getValue());
   return o;
 }
 
@@ -921,6 +940,7 @@ document.getElementById('clearBtn').addEventListener('click', function () {
   customerEl.value = '';
   Object.keys(infoEls).forEach(function (k) { infoEls[k].value = ''; });
   dp.clear();
+  dp2.clear();
   renderItems();
 });
 
