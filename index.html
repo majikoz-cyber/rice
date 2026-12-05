@@ -489,6 +489,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="hd"><span class="hi t"><svg class="ic"><use xlink:href="#truck" href="#truck"/></svg></span>
       <span><h2>تاریخ تحویل</h2><p>اختیاری — در عکس و متن فاکتور درج می‌شود</p></span></div>
     <div class="f"><div id="dpDeliv"></div><span class="jbadge" id="jDelivWords">تعیین نشده</span></div>
+    <div class="f" style="margin-top:14px"><label class="lb" for="cNote">توضیحات <i>(اختیاری)</i></label>
+      <textarea class="in" id="cNote" rows="3" maxlength="300" placeholder="مثلاً ساعت تحویل، نحوه پرداخت، توضیحات بارگیری…"></textarea>
+      <span class="tip" id="noteCnt">۰ از ۳۰۰</span></div>
   </div>
 
   <div class="card" id="sumCard">
@@ -796,14 +799,15 @@ var canStore=true;
 try{localStorage.setItem("__rice_t","1");localStorage.removeItem("__rice_t");}catch(e){canStore=false;}
 function blankC(){return {name:"",shop:"",tel:"",nat:"",post:"",addr:""};}
 function blank(){return {id:uid(),n:"",w:0,p:0,o:""};}
-function seed(){return {v:SCHEMA,pc:0,d1:todayStr(),d2:"",c:blankC(),it:[
+function seed(){return {v:SCHEMA,pc:0,d1:todayStr(),d2:"",note:"",c:blankC(),it:[
   {id:uid(),n:"برنج خاطره",w:40,p:3110,o:"in"},{id:uid(),n:"برنج هایلی",w:20,p:2980,o:"pk"}]};}
-function reset(){return {v:SCHEMA,pc:0,d1:todayStr(),d2:"",c:blankC(),it:[blank()]};}
+function reset(){return {v:SCHEMA,pc:0,d1:todayStr(),d2:"",note:"",c:blankC(),it:[blank()]};}
 function normalize(raw){
   if(!raw||typeof raw!=="object")return null;
   var src=raw.it||raw.items;
   if(!src||typeof src.length!=="number")return null;
-  var out={v:SCHEMA,pc:0,d1:"",d2:"",c:blankC(),it:[]},i,seen={};
+  var out={v:SCHEMA,pc:0,d1:"",d2:"",note:"",c:blankC(),it:[]},i,seen={};
+  out.note=String(raw.note||"").slice(0,300);
   out.pc=clamp(r2(num(raw.pc!=null?raw.pc:raw.percent)),0,100);
   var d1=raw.d1||raw.orderDate||"",d2=raw.d2||raw.deliveryDate||"";
   out.d1=JalaliPicker.parse(d1)?String(d1):todayStr();
@@ -923,7 +927,8 @@ function custLines(){var u=S.c,L=[];
   if(u.tel)L.push(["شماره تماس",fa(u.tel)]);if(u.nat)L.push(["کد ملی",fa(u.nat)]);
   if(u.post)L.push(["کد پستی",fa(u.post)]);if(u.addr)L.push(["آدرس",u.addr]);
   if(S.d2)L.push(["تاریخ تحویل",jFa(S.d2)]);return L;}
-function fillCust(){$("cName").value=S.c.name;$("cShop").value=S.c.shop;$("cTel").value=S.c.tel;
+function fillNote(){$("cNote").value=S.note||"";$("noteCnt").innerHTML=fa((S.note||"").length)+" از ۳۰۰";}
+function fillCust(){fillNote();$("cName").value=S.c.name;$("cShop").value=S.c.shop;$("cTel").value=S.c.tel;
   $("cNat").value=S.c.nat;$("cPost").value=S.c.post;$("cAddr").value=S.c.addr;chk("cTel");chk("cNat");chk("cPost");}
 function update(){var c=calc(),i,t;
   S.pc=c.pc;
@@ -1080,7 +1085,9 @@ function buildImage(){
     var itH=22+16;for(i=0;i<rows.length;i++)itH+=rows[i].h;
     if(!rows.length)itH+=94;
     var toH=22+tr*52+16;
-    var H=pad+hH+gap+(cH?cH+gap:0)+itH+gap+toH+gap+fH+54+pad;
+    x.font=F(600,24);var noteL=[],nH=0;
+    if(trim(S.note)){noteL=wrapT(x,trim(S.note).replace(/\s*\n\s*/g," "),W-pad*2-44);nH=22+36+noteL.length*36+14;}
+    var H=pad+hH+gap+(cH?cH+gap:0)+itH+gap+toH+gap+fH+(nH?nH+gap:0)+54+pad;
     cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);
     x.scale(SC,SC);try{x.direction="rtl";}catch(e){}
     x.textBaseline="middle";x.fillStyle=p.bg;x.fillRect(0,0,W,H);
@@ -1134,6 +1141,12 @@ function buildImage(){
     x.textAlign="center";x.fillStyle="rgba(255,255,255,.85)";x.font=F(500,24);x.fillText("مبلغ نهایی کل سفارش",W/2,y+48);
     x.fillStyle=p.acc2;x.font=F(900,50);x.fillText(money(c.f),W/2,y+104);
     y+=fH;
+    if(nH){y+=gap;x.fillStyle=p.paper;rr(x,pad,y,W-pad*2,nH,20);x.fill();
+      x.strokeStyle=p.line;x.lineWidth=1.5;rr(x,pad,y,W-pad*2,nH,20);x.stroke();
+      x.textAlign="right";x.fillStyle=p.muted;x.font=F(500,22);x.fillText("توضیحات",W-pad-22,y+34);
+      x.fillStyle=p.dom;x.font=F(600,24);
+      for(k=0;k<noteL.length;k++)x.fillText(noteL[k],W-pad-22,y+36+22+k*36+14);
+      y+=nH;}
     x.textAlign="center";x.fillStyle=p.muted;x.font=F(400,18);
     x.fillText("ماشین‌حساب سفارش برنج • قیمت کیسه ۱۰ کیلویی",W/2,y+28);
     var url=cv.toDataURL("image/png"),blob=null;
@@ -1203,6 +1216,8 @@ function buildText(){var c=calc(),L=[],i,k,t,cl=custLines();
   L.push("📈 درصد افزایشی: "+dec(c.pc)+" درصد");
   L.push("➕ مبلغ درصد افزایشی: "+money(c.pa));
   L.push("💰 مبلغ نهایی کل: "+money(c.f));
+  if(trim(S.note)){L.push("────────────────");var nt=wrapPlain(trim(S.note).replace(/\s*\n\s*/g," "),46);
+    L.push("📝 توضیحات: "+nt[0]);for(k=1;k<nt.length;k++)L.push("   "+nt[k]);}
   return L.join("\n");}
 function copyTx(t,cb){
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1289,6 +1304,7 @@ function init(){
   $("pIn").onfocus=function(){var e=this;setTimeout(function(){try{e.select();}catch(x){}},0);};
   $("pIn").onblur=function(){if(ana(this.value).s==="bad")return;this.value=dec(S.pc);};
   $("pChips").onclick=function(e){var t=up(e.target,"data-v");if(t)setP(num(t.getAttribute("data-v")));};
+  $("cNote").oninput=function(){S.note=this.value.slice(0,300);$("noteCnt").innerHTML=fa(S.note.length)+" از ۳۰۰";save();};
   for(var id in CM)if(CM.hasOwnProperty(id)){(function(k){
     $(k).oninput=function(){S.c[CM[k]]=this.value;if(k==="cTel"||k==="cNat"||k==="cPost")chk(k);save();};})(id);}
   $("bImg").onclick=doShareImg;
