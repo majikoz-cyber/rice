@@ -1,6 +1,6 @@
 {
-  "name": "ماشین‌حساب سفارش برنج",
-  "short_name": "سفارش برنج",
+  "name": "ماکان پخش – سفارش برنج",
+  "short_name": "ماکان پخش",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./index.html",
