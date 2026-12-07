@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#12294F">
-<title>ماشین‌حساب سفارش برنج</title>
+<title>ماکان پخش – سفارش برنج</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>@font-face {
@@ -413,7 +413,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <header class="top">
   <div class="brand">
     <span class="logo"><svg class="ic"><use xlink:href="#bowl" href="#bowl"/></svg></span>
-    <span><b>ماشین‌حساب سفارش برنج</b><small>قیمت کیسه ۱۰ کیلویی • بدون سه صفر آخر</small></span>
+    <span><b>ماشین‌حساب سفارش ماکان پخش</b><small>قیمت کیسه ۱۰ کیلویی • بدون سه صفر آخر</small></span>
   </div>
   <span class="savechip" id="saveChip" title="ذخیره خودکار در همین دستگاه"><i class="dot"></i><span id="saveTxt">ذخیره خودکار</span></span>
 </header>
@@ -838,15 +838,6 @@ function loadState(){
       if(!pj.ts||Date.now()-pj.ts>43200000){dropLegacy();try{localStorage.removeItem(KEY);}catch(e0){}return null;}
       s=normalize(pj);if(s){restored=true;dropLegacy();return s;}}
   }catch(e){}
-  for(i=0;i<0;i++){
-    try{raw=localStorage.getItem(LEGACY[i]);
-      if(!raw)continue;
-      s=normalize(JSON.parse(raw));
-      if(s){restored=true;migrated=true;
-        try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e2){}
-        dropLegacy();return s;}
-    }catch(e3){}
-  }
   dropLegacy();return null;
 }
 var S=loadState()||reset();
@@ -1099,7 +1090,7 @@ function buildImage(){
     x.strokeStyle=p.acc;x.lineWidth=2.5;rr(x,pad+9,y+9,W-pad*2-18,hH-18,19);x.stroke();
     x.textAlign="center";x.fillStyle=p.acc2;x.font=F(900,50);x.fillText("سفارش برنج",W/2,y+68);
     x.fillStyle="rgba(255,255,255,.85)";x.font=F(500,24);
-    x.fillText("تاریخ: "+(jFa(S.d1)||jFa(todayStr())),W/2,y+124);
+    x.fillText("ماکان پخش • تاریخ: "+(jFa(S.d1)||jFa(todayStr())),W/2,y+124);
     y+=hH+gap;
     if(cr.length){
       x.fillStyle=p.paper;rr(x,pad,y,W-pad*2,cH,20);x.fill();
@@ -1148,7 +1139,7 @@ function buildImage(){
       for(k=0;k<noteL.length;k++)x.fillText(noteL[k],W-pad-22,y+36+22+k*36+14);
       y+=nH;}
     x.textAlign="center";x.fillStyle=p.muted;x.font=F(400,18);
-    x.fillText("ماشین‌حساب سفارش برنج • قیمت کیسه ۱۰ کیلویی",W/2,y+28);
+    x.fillText("ماکان پخش • قیمت کیسه ۱۰ کیلویی",W/2,y+28);
     var url=cv.toDataURL("image/png"),blob=null;
     try{var bin=atob(url.split(",")[1]),arr=new Uint8Array(bin.length);
       for(i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);blob=new Blob([arr],{type:"image/png"});}catch(e){}
@@ -1166,7 +1157,7 @@ function nativeImgShare(){
   if(!(r.blob&&navigator.canShare&&window.File))return false;
   try{var f=new File([r.blob],"rice-order.png",{type:"image/png"});
     if(!navigator.canShare({files:[f]}))return false;
-    navigator.share({files:[f],title:"سفارش برنج"}).then(function(){afterSend();},
+    navigator.share({files:[f],title:"سفارش برنج – ماکان پخش"}).then(function(){afterSend();},
       function(err){if(!err||err.name!=="AbortError")toast("ارسال ناموفق بود","no");});
     return true;}catch(e){return false;}}
 function doShareImg(){if(!hasItems())return;fontsReady(function(){
@@ -1196,7 +1187,7 @@ function previewImg(note){
     $("pf").onclick=afterSend;
   });}
 function buildText(){var c=calc(),L=[],i,k,t,cl=custLines();
-  L.push("🌾 سفارش برنج");L.push("📅 تاریخ سفارش: "+(jFa(S.d1)||jFa(todayStr())));L.push("────────────────");
+  L.push("🌾 سفارش برنج – ماکان پخش");L.push("📅 تاریخ سفارش: "+(jFa(S.d1)||jFa(todayStr())));L.push("────────────────");
   for(i=0;i<cl.length;i++){
     var em=cl[i][0]==="مشتری"?"👤":cl[i][0]==="فروشگاه"?"🏪":cl[i][0]==="شماره تماس"?"📞":
       cl[i][0]==="کد ملی"?"🪪":cl[i][0]==="کد پستی"?"📮":cl[i][0]==="آدرس"?"📍":"🚚";
@@ -1230,7 +1221,7 @@ function doCopy(){if(!hasItems())return;copyTx(buildText(),function(ok){
   if(ok)toast("متن سفارش کپی شد","ok",null,2400);else shareModal(buildText());});}
 function nativeTextShare(t){
   if(!navigator.share)return false;
-  try{navigator.share({title:"سفارش برنج",text:t}).then(function(){afterSend();},
+  try{navigator.share({title:"سفارش برنج – ماکان پخش",text:t}).then(function(){afterSend();},
     function(err){if(err&&err.name!=="AbortError")toast("ارسال ناموفق بود","no");});return true;}catch(e){return false;}}
 function shareModal(t){
   openM('<div class="mi"><svg class="ic"><use xlink:href="#send" href="#send"/></svg></div>'+
@@ -1279,7 +1270,7 @@ function init(){
     else if(k==="p")t.p=clamp(r2(num(f.value)),0,1e9);
     if(k==="w"||k==="p"){var bd=ana(f.value).s==="bad";f.style.borderColor=bd?"#c0392b":"";
       var tp=q(box,k==="w"?"bags":"exp");if(bd){sync(t,box);tp.innerHTML=BADMSG;tp.style.color="#c0392b";}else tp.style.color="";}
-    else sync(t,box);if(!(k==="w"||k==="p"))void 0;update();});
+    else sync(t,box);update();});
   LIST.addEventListener("blur",function(e){
     var f=up(e.target,"data-f");if(!f)return;
     var box=up(f,"data-id"),t=find(box.getAttribute("data-id"));if(!t)return;
