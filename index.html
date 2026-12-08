@@ -1353,5 +1353,19 @@ function init(){
 try{init();}catch(err){var f=$("fatal");f.hidden=false;f.innerHTML="خطای اجرا: "+esc(err&&err.message?err.message:err);}
 })();
 </script>
+<script>
+(function(){
+  var IDS={cName:1,cShop:1,cTel:1,cNat:1,cPost:1,cAddr:1,cNote:1,pIn:1};
+  function want(e){if(!e||!e.tagName)return false;if(!/^(INPUT|TEXTAREA)$/.test(e.tagName))return false;
+    if(IDS[e.id])return true;var f=e.getAttribute&&e.getAttribute("data-f");
+    return f==="w"||f==="p"||(e.classList&&e.classList.contains("jp-input"));}
+  function fa(v){return v.replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".charAt(+d);}).replace(/[٠-٩]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".charAt("٠١٢٣٤٥٦٧٨٩".indexOf(d));});}
+  document.addEventListener("input",function(e){var t=e.target;if(e.isComposing||!want(t))return;
+    var v=t.value,n=fa(v);if(n===v)return;
+    var a=null,b=null;try{a=t.selectionStart;b=t.selectionEnd;}catch(x){}
+    t.value=n;try{if(a!==null)t.setSelectionRange(a,b);}catch(x2){}
+  },true);
+})();
+</script>
 </body>
 </html>
