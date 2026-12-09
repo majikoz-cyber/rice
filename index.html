@@ -1367,5 +1367,16 @@ try{init();}catch(err){var f=$("fatal");f.hidden=false;f.innerHTML="خطای ا�
   },true);
 })();
 </script>
+<script>
+(function(){
+  try{
+    var h=location.hostname;if(!h||h==="localhost"||h==="127.0.0.1"||location.protocol==="file:")return;
+    if(navigator.onLine===false)return;
+    var q="https://makan.goatcounter.com/count?p="+encodeURIComponent("/")+"&t="+encodeURIComponent("ماکان پخش")
+      +"&s="+[screen.width,screen.height,window.devicePixelRatio||1].join(",")+"&rnd="+Math.random().toString(36).slice(2,8);
+    var i=new Image();i.referrerPolicy="no-referrer";i.src=q;
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
